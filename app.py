@@ -14,7 +14,7 @@ from modules import (
 
 
 st.set_page_config(
-    page_title="FinTech Intelligence Suite",
+    page_title="FinShield.AI - FinTech Intelligence Suite",
     page_icon="🏦",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -67,13 +67,39 @@ st.markdown(
     /* Ensure tables and charts have readable background */
     .stDataFrame, .stTable { color: var(--text) !important; }
 
+    /* Sidebar brand and inputs */
+    .sidebar-brand { padding: 8px 6px 12px 6px; margin-bottom: 8px; }
+    .sidebar-brand h2 { margin: 0; font-size: 20px; }
+    .sidebar-brand .muted { color: var(--muted); font-size: 12px; }
+
+    /* Style the search input and buttons inside the sidebar */
+    [data-testid="stSidebar"] input[type=text], [data-testid="stSidebar"] .stTextInput>div>div>input {
+        background-color: #0b1624 !important;
+        color: var(--text) !important;
+        border: 1px solid rgba(255,255,255,0.04) !important;
+        padding: 8px !important;
+        border-radius: 8px !important;
+    }
+
+    [data-testid="stSidebar"] .stButton>button {
+        background-color: transparent !important;
+        border: 1px solid rgba(255,255,255,0.06) !important;
+        color: var(--text) !important;
+        padding: 6px 8px !important;
+        border-radius: 8px !important;
+    }
+
+    [data-testid="stSidebar"] .stRadio > div {
+        padding: 6px 0 !important;
+    }
+
     </style>
     """,
     unsafe_allow_html=True,
 )
 
 
-st.title("🏦 FinTech Intelligence & Risk Analytics Platform")
+st.title("🏦 FinShield.AI — FinTech Intelligence & Risk Analytics Platform")
 
 
 MODULES = {
@@ -126,23 +152,39 @@ MODULES = {
 
 
 with st.sidebar:
-    st.header("Navigation")
-    selection = st.radio(
-        "Choose module",
-        list(MODULES.keys()),
-        index=1,
-        key="selection",
+    # Brand header
+    st.markdown(
+        """
+        <div class='sidebar-brand'>
+            <h2 style='margin:0'>🏦 FinShield.AI</h2>
+            <div class='muted'>FinTech Intelligence Suite</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
 
-    st.markdown("---")
-    st.caption("FinTech Intelligence Suite — quick access to analytics and risk modules.")
+    # Search / filter for modules
+    query = st.text_input("Search modules", key="module_search", placeholder="Search by name")
+    all_names = list(MODULES.keys())
+    filtered = [n for n in all_names if query.lower().strip() in n.lower()] if query else all_names
+    if not filtered:
+        filtered = all_names
+
+    # Determine default index safely
+    current = st.session_state.get("selection") if "selection" in st.session_state else None
+    default_idx = filtered.index(current) if current in filtered else 0
+
+    selection = st.radio("Choose module", filtered, index=default_idx, key="selection")
+
+    st.markdown("<hr/>", unsafe_allow_html=True)
+    st.caption("FinShield.AI — quick access to analytics & risk modules.")
 
     with st.expander("Module descriptions", expanded=False):
         for name, meta in MODULES.items():
             st.markdown(f"**{meta['emoji']} {name}** — {meta['description']}")
 
-    st.markdown("---")
-    st.markdown("Built with Streamlit — your data, visualized and scored.")
+    st.markdown("<hr/>", unsafe_allow_html=True)
+    st.markdown("<div style='font-size:12px; color:#94a3b8'>Built with Streamlit — FinShield.AI</div>", unsafe_allow_html=True)
 
 
 def render_kpis():
